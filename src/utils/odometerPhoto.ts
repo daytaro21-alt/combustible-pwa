@@ -60,7 +60,7 @@ export function generateOdometerEvidencePhoto(params: {
     <!-- Ticket / Surtidor de Grifo -->
     <rect x="540" y="64" width="212" height="318" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
     <rect x="540" y="64" width="212" height="44" rx="14" fill="#154C60"/>
-    <text x="646" y="92" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="1">COSTA TRANSPORT · TICKET</text>
+    <text x="646" y="91" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="0.6">COSTA TRANSPORT · TICKET</text>
 
     <text x="646" y="136" text-anchor="middle" fill="#475569" font-family="Arial, sans-serif" font-size="11" font-weight="700">DIÉSEL B5 S50 · DESPACHO</text>
     <line x1="560" y1="150" x2="732" y2="150" stroke="#cbd5e1" stroke-dasharray="4 4"/>

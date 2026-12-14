@@ -966,7 +966,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
             <Clock className="h-4 w-4 text-costa-teal" />
             Últimos 5 abastecimientos de hoy
           </h3>
-          <span className="rounded-full bg-costa-teal-soft px-2.5 py-0.5 font-mono-num text-xs font-bold text-costa-teal-dark">
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-costa-teal-soft px-2.5 py-0.5 font-mono-num text-xs font-bold text-costa-teal-dark">
             {todayLogs.length} / 5
           </span>
         </div>

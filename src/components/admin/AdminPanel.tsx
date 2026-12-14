@@ -10,7 +10,7 @@ import type {
   VehicleStatus,
 } from '../../types/domain';
 import { AdminDashboard, type DashboardFilters } from './AdminDashboard';
-import { CatalogManagement } from './CatalogManagement';
+import { CatalogManagement, type CreateUserInput } from './CatalogManagement';
 import { MasterFuelTable } from './MasterFuelTable';
 
 interface AdminPanelProps {
@@ -27,6 +27,7 @@ interface AdminPanelProps {
   onUpdateVehicleStatus: (id: string, status: VehicleStatus) => Promise<void>;
   onSaveRoute: (item: Omit<Route, 'id' | 'createdAt'> & { id?: string }) => Promise<void>;
   onToggleRouteStatus: (id: string) => Promise<void>;
+  onCreateUser: (input: CreateUserInput) => Promise<{ requiresEmailConfirm?: boolean }>;
   onSaveProfile: (item: Omit<Profile, 'id' | 'createdAt'> & { id?: string }) => Promise<void>;
   onToggleProfileActive: (id: string) => Promise<void>;
   onSavePricing: (pricing: FuelPricing) => Promise<void>;
@@ -49,6 +50,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   onUpdateVehicleStatus,
   onSaveRoute,
   onToggleRouteStatus,
+  onCreateUser,
   onSaveProfile,
   onToggleProfileActive,
   onSavePricing,
@@ -167,6 +169,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       {section === 'catalogs' && (
         <CatalogManagement
+          currentUserId={currentAdmin.id}
           vehicles={vehicles}
           routes={routes}
           profiles={profiles}
@@ -177,6 +180,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           onUpdateVehicleStatus={onUpdateVehicleStatus}
           onSaveRoute={onSaveRoute}
           onToggleRouteStatus={onToggleRouteStatus}
+          onCreateUser={onCreateUser}
           onSaveProfile={onSaveProfile}
           onToggleProfileActive={onToggleProfileActive}
           onSavePricing={onSavePricing}

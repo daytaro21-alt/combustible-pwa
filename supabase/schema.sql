@@ -223,66 +223,147 @@ JOIN public.profiles p ON p.id = ol.operator_id
 LEFT JOIN public.routes r ON r.id = ol.route_id;
 
 -- ----------------------------------------------------------------------------
--- 8. Row Level Security (RLS) y Storage para Fotos de Evidencia
+-- 8. Trigger automático: crear perfil en public.profiles al registrar en auth.users
 -- ----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_role user_role;
+  v_full_name TEXT;
+  v_phone TEXT;
+  v_employee_code TEXT;
+BEGIN
+  v_role := CASE
+    WHEN COALESCE(NEW.raw_user_meta_data->>'role', 'operator') = 'admin' THEN 'admin'::user_role
+    ELSE 'operator'::user_role
+  END;
+
+  v_full_name := COALESCE(
+    NULLIF(TRIM(NEW.raw_user_meta_data->>'full_name'), ''),
+    split_part(COALESCE(NEW.email, 'Usuario'), '@', 1)
+  );
+  v_phone := NULLIF(TRIM(COALESCE(NEW.raw_user_meta_data->>'phone', '')), '');
+  v_employee_code := NULLIF(UPPER(TRIM(COALESCE(NEW.raw_user_meta_data->>'employee_code', ''))), '');
+
+  INSERT INTO public.profiles (id, full_name, email, phone, employee_code, role, active)
+  VALUES (NEW.id, v_full_name, NEW.email, v_phone, v_employee_code, v_role, TRUE)
+  ON CONFLICT (id) DO UPDATE
+    SET full_name = EXCLUDED.full_name,
+        email = EXCLUDED.email,
+        phone = COALESCE(EXCLUDED.phone, public.profiles.phone),
+        employee_code = COALESCE(EXCLUDED.employee_code, public.profiles.employee_code),
+        role = EXCLUDED.role,
+        updated_at = NOW();
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_new_user();
+
+-- ----------------------------------------------------------------------------
+-- 9. Row Level Security (RLS) con Supabase Auth y Storage de Evidencias
+-- ----------------------------------------------------------------------------
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.routes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.vehicles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.fuel_logs ENABLE ROW LEVEL SECURITY;
 
--- ============================================================================
--- MODO A (ACTIVO POR DEFECTO): Operación inmediata con selector de rol en PWA
--- Permite usar la PWA desplegada en Vercel apenas conectas VITE_SUPABASE_URL
--- y VITE_SUPABASE_ANON_KEY, manteniendo 100% activos los triggers antifraude
--- de PostgreSQL (odómetro estricto, capacidad de tanque y fecha del servidor).
--- ============================================================================
-GRANT USAGE ON SCHEMA public TO anon, authenticated;
-GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+-- Funciones auxiliares SECURITY DEFINER (evitan recursión en RLS)
+CREATE OR REPLACE FUNCTION public.is_active_user()
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = auth.uid() AND active = TRUE
+  );
+$$;
 
-CREATE POLICY "PWA read/write profiles" ON public.profiles
-  FOR ALL USING (true) WITH CHECK (true);
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = auth.uid() AND role = 'admin' AND active = TRUE
+  );
+$$;
 
-CREATE POLICY "PWA read/write routes" ON public.routes
-  FOR ALL USING (true) WITH CHECK (true);
+-- Políticas sobre profiles:
+-- 1) Todo usuario autenticado puede leer SU PROPIO perfil al iniciar sesión (incluso si fue desactivado, para mostrar el aviso)
+-- 2) Usuarios activos pueden leer la lista de perfiles (nombres de despachadores en historial/tablas)
+-- 3) Solo administradores activos pueden crear/editar/desactivar perfiles
+CREATE POLICY "Users read own profile" ON public.profiles
+  FOR SELECT TO authenticated
+  USING (auth.uid() = id OR public.is_active_user());
 
-CREATE POLICY "PWA read/write vehicles" ON public.vehicles
-  FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Admins manage profiles" ON public.profiles
+  FOR ALL TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
-CREATE POLICY "PWA read/write fuel_logs" ON public.fuel_logs
-  FOR ALL USING (true) WITH CHECK (true);
+-- Políticas sobre routes y vehicles
+CREATE POLICY "Active users read routes" ON public.routes
+  FOR SELECT TO authenticated
+  USING (public.is_active_user());
 
--- ============================================================================
--- MODO B (OPCIONAL): Seguridad estricta con Supabase Auth (Login con correo)
--- Cuando actives pantalla de inicio de sesión con supabase.auth, elimina las
--- 4 políticas del Modo A y ejecuta el bloque siguiente:
---
--- CREATE OR REPLACE FUNCTION public.is_admin()
--- RETURNS BOOLEAN AS $$
---   SELECT EXISTS (
---     SELECT 1 FROM public.profiles
---     WHERE id = auth.uid() AND role = 'admin' AND active = TRUE
---   );
--- $$ LANGUAGE sql SECURITY DEFINER;
---
--- CREATE POLICY "Auth read profiles" ON public.profiles FOR SELECT USING (auth.role() = 'authenticated');
--- CREATE POLICY "Admin manage profiles" ON public.profiles FOR ALL USING (public.is_admin());
--- CREATE POLICY "Auth read routes" ON public.routes FOR SELECT USING (auth.role() = 'authenticated');
--- CREATE POLICY "Admin manage routes" ON public.routes FOR ALL USING (public.is_admin());
--- CREATE POLICY "Auth read vehicles" ON public.vehicles FOR SELECT USING (auth.role() = 'authenticated');
--- CREATE POLICY "Admin manage vehicles" ON public.vehicles FOR ALL USING (public.is_admin());
--- CREATE POLICY "Auth read logs" ON public.fuel_logs FOR SELECT USING (auth.role() = 'authenticated');
--- CREATE POLICY "Auth insert logs" ON public.fuel_logs FOR INSERT WITH CHECK (auth.uid() = operator_id OR public.is_admin());
--- CREATE POLICY "Admin modify logs" ON public.fuel_logs FOR UPDATE USING (public.is_admin());
--- CREATE POLICY "Admin delete logs" ON public.fuel_logs FOR DELETE USING (public.is_admin());
--- ============================================================================
+CREATE POLICY "Admins manage routes" ON public.routes
+  FOR ALL TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+CREATE POLICY "Active users read vehicles" ON public.vehicles
+  FOR SELECT TO authenticated
+  USING (public.is_active_user());
+
+CREATE POLICY "Admins manage vehicles" ON public.vehicles
+  FOR ALL TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+-- Políticas sobre fuel_logs
+CREATE POLICY "Active users read fuel_logs" ON public.fuel_logs
+  FOR SELECT TO authenticated
+  USING (public.is_active_user());
+
+CREATE POLICY "Active operators and admins insert fuel_logs" ON public.fuel_logs
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    public.is_active_user()
+    AND (operator_id = auth.uid() OR public.is_admin())
+  );
+
+CREATE POLICY "Admins update fuel_logs" ON public.fuel_logs
+  FOR UPDATE TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+CREATE POLICY "Admins delete fuel_logs" ON public.fuel_logs
+  FOR DELETE TO authenticated
+  USING (public.is_admin());
 
 -- Bucket público de Storage para fotos de tablero/odómetro y tickets de grifo
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('fuel-evidences', 'fuel-evidences', true)
 ON CONFLICT (id) DO NOTHING;
 
--- Políticas de Storage para subir y visualizar fotografías de evidencia
 DO $$
 BEGIN
   IF NOT EXISTS (
@@ -296,11 +377,12 @@ BEGIN
 
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies
-    WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'Public upload fuel-evidences'
+    WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname = 'Authenticated upload fuel-evidences'
   ) THEN
-    CREATE POLICY "Public upload fuel-evidences"
-      ON storage.objects FOR INSERT
+    CREATE POLICY "Authenticated upload fuel-evidences"
+      ON storage.objects FOR INSERT TO authenticated
       WITH CHECK (bucket_id = 'fuel-evidences');
   END IF;
 END $$;
+
 

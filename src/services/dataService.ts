@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   DEFAULT_FUEL_PRICING,
   SEED_PROFILES,
@@ -15,6 +15,7 @@ import type {
   Vehicle,
 } from '../types/domain';
 import { toGallons, validateFuelLog } from '../utils/fuelRules';
+import { STORAGE_BUCKET, supabaseClient } from './supabaseClient';
 
 const STORAGE_KEYS = {
   vehicles: 'costa_transport_v1_vehicles',
@@ -294,8 +295,8 @@ class SupabaseRepository implements FuelDataRepository {
   private client: SupabaseClient;
   private bucket: string;
 
-  constructor(url: string, anonKey: string, bucket = 'fuel-evidences') {
-    this.client = createClient(url, anonKey);
+  constructor(client: SupabaseClient, bucket = 'fuel-evidences') {
+    this.client = client;
     this.bucket = bucket;
   }
 
@@ -584,31 +585,9 @@ class SupabaseRepository implements FuelDataRepository {
   }
 }
 
-function normalizeSupabaseUrl(rawUrl: string): string {
-  const trimmed = rawUrl.trim();
-  const parsed = new URL(trimmed);
-  // Si alguien pegó el link del dashboard (https://supabase.com/dashboard/project/<ref>), convertirlo al host API real
-  const dashMatch = parsed.pathname.match(/\/project\/([a-z0-9]+)/i);
-  if (parsed.hostname.endsWith('supabase.com') && dashMatch?.[1]) {
-    return `https://${dashMatch[1]}.supabase.co`;
-  }
-  // Eliminar cualquier ruta extra como /rest/v1 o barras finales para evitar PGRST125
-  return parsed.origin;
-}
-
 export function createDataRepository(): FuelDataRepository {
-  const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
-  const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
-  const bucket =
-    ((import.meta.env.VITE_STORAGE_BUCKET as string | undefined) || 'fuel-evidences').trim();
-
-  if (rawUrl && rawAnonKey && rawUrl.startsWith('http')) {
-    try {
-      const cleanUrl = normalizeSupabaseUrl(rawUrl);
-      return new SupabaseRepository(cleanUrl, rawAnonKey, bucket);
-    } catch {
-      return new SupabaseRepository(rawUrl, rawAnonKey, bucket);
-    }
+  if (supabaseClient) {
+    return new SupabaseRepository(supabaseClient, STORAGE_BUCKET);
   }
   return new LocalStorageRepository();
 }

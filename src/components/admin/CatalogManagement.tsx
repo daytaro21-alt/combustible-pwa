@@ -28,7 +28,17 @@ import {
 } from '../../types/domain';
 import { formatKm, getLastOdometerForVehicle } from '../../utils/fuelRules';
 
+export interface CreateUserInput {
+  fullName: string;
+  email: string;
+  password: string;
+  phone: string;
+  employeeCode: string;
+  role: UserRole;
+}
+
 interface CatalogManagementProps {
+  currentUserId: string;
   vehicles: Vehicle[];
   routes: Route[];
   profiles: Profile[];
@@ -39,6 +49,7 @@ interface CatalogManagementProps {
   onUpdateVehicleStatus: (id: string, status: VehicleStatus) => Promise<void>;
   onSaveRoute: (item: Omit<Route, 'id' | 'createdAt'> & { id?: string }) => Promise<void>;
   onToggleRouteStatus: (id: string) => Promise<void>;
+  onCreateUser: (input: CreateUserInput) => Promise<{ requiresEmailConfirm?: boolean }>;
   onSaveProfile: (item: Omit<Profile, 'id' | 'createdAt'> & { id?: string }) => Promise<void>;
   onToggleProfileActive: (id: string) => Promise<void>;
   onSavePricing: (pricing: FuelPricing) => Promise<void>;
@@ -48,6 +59,7 @@ interface CatalogManagementProps {
 type CatalogTab = 'vehicles' | 'routes' | 'users' | 'settings';
 
 export const CatalogManagement: React.FC<CatalogManagementProps> = ({
+  currentUserId,
   vehicles,
   routes,
   profiles,
@@ -58,6 +70,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
   onUpdateVehicleStatus,
   onSaveRoute,
   onToggleRouteStatus,
+  onCreateUser,
   onSaveProfile,
   onToggleProfileActive,
   onSavePricing,
@@ -124,6 +137,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
     id?: string;
     fullName: string;
     email: string;
+    password: string;
     phone: string;
     employeeCode: string;
     role: UserRole;
@@ -131,6 +145,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
   }>({
     fullName: '',
     email: '',
+    password: '',
     phone: '',
     employeeCode: '',
     role: 'operator',
@@ -248,6 +263,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
     setUserForm({
       fullName: '',
       email: '',
+      password: '',
       phone: '',
       employeeCode: '',
       role: 'operator',
@@ -261,6 +277,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
       id: u.id,
       fullName: u.fullName,
       email: u.email,
+      password: '',
       phone: u.phone,
       employeeCode: u.employeeCode,
       role: u.role,
@@ -272,9 +289,35 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
   const submitUser = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await onSaveProfile(userForm);
-      setUserModalOpen(false);
-      flash('ok', `Usuario ${userForm.fullName} guardado.`);
+      if (userForm.id) {
+        await onSaveProfile({
+          id: userForm.id,
+          fullName: userForm.fullName,
+          email: userForm.email,
+          phone: userForm.phone,
+          employeeCode: userForm.employeeCode,
+          role: userForm.role,
+          active: userForm.active,
+        });
+        setUserModalOpen(false);
+        flash('ok', `Usuario ${userForm.fullName} actualizado correctamente.`);
+      } else {
+        const res = await onCreateUser({
+          fullName: userForm.fullName,
+          email: userForm.email,
+          password: userForm.password,
+          phone: userForm.phone,
+          employeeCode: userForm.employeeCode,
+          role: userForm.role,
+        });
+        setUserModalOpen(false);
+        flash(
+          'ok',
+          res.requiresEmailConfirm
+            ? `Usuario ${userForm.fullName} creado. Si tienes confirmación por correo activa en Supabase, deberá confirmar su email antes de entrar.`
+            : `Usuario ${userForm.fullName} creado y listo para iniciar sesión.`
+        );
+      }
     } catch (err) {
       flash('err', err instanceof Error ? err.message : 'Error al guardar usuario.');
     }
@@ -586,10 +629,10 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
                             u.active
                               ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-slate-200 text-slate-600'
+                              : 'bg-red-100 text-red-800'
                           }`}
                         >
-                          {u.active ? 'Activo' : 'Suspendido'}
+                          {u.active ? 'Activo' : 'Inactivo'}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -602,8 +645,14 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
                         </button>
                         <button
                           type="button"
+                          disabled={u.id === currentUserId}
+                          title={
+                            u.id === currentUserId
+                              ? 'No puedes desactivar tu propia cuenta en sesión'
+                              : undefined
+                          }
                           onClick={() => onToggleProfileActive(u.id)}
-                          className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-bold text-slate-700 hover:bg-slate-200"
+                          className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-bold text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           {u.active ? 'Desactivar' : 'Activar'}
                         </button>
@@ -1017,20 +1066,50 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
                 <input
                   required
                   type="email"
+                  disabled={Boolean(userForm.id)}
                   value={userForm.email}
                   onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
-                  className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm font-bold"
+                  placeholder="nombre@costatransport.pe"
+                  className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm font-bold disabled:bg-slate-100 disabled:text-slate-500"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">Teléfono</label>
-                <input
-                  value={userForm.phone}
-                  onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })}
-                  placeholder="+51 999 000 111"
-                  className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm font-bold"
-                />
-              </div>
+              {!userForm.id ? (
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">
+                    Contraseña inicial {backendMode === 'supabase' ? '*' : '(demo)'}
+                  </label>
+                  <input
+                    required={backendMode === 'supabase'}
+                    minLength={backendMode === 'supabase' ? 6 : undefined}
+                    type="password"
+                    value={userForm.password}
+                    onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
+                    placeholder="Mínimo 6 caracteres"
+                    className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm font-bold"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Teléfono</label>
+                  <input
+                    value={userForm.phone}
+                    onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })}
+                    placeholder="+51 999 000 111"
+                    className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm font-bold"
+                  />
+                </div>
+              )}
+              {!userForm.id && (
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-700">Teléfono</label>
+                  <input
+                    value={userForm.phone}
+                    onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })}
+                    placeholder="+51 999 000 111"
+                    className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm font-bold"
+                  />
+                </div>
+              )}
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">Código Personal *</label>
                 <input
@@ -1041,15 +1120,15 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
                   className="h-10 w-full rounded-xl border border-slate-300 px-3 font-mono-num text-sm font-bold uppercase"
                 />
               </div>
-              <div>
+              <div className={!userForm.id ? 'sm:col-span-2' : ''}>
                 <label className="mb-1 block text-xs font-bold text-slate-700">Rol de Acceso *</label>
                 <select
                   value={userForm.role}
                   onChange={(e) => setUserForm({ ...userForm, role: e.target.value as UserRole })}
                   className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm font-bold"
                 >
-                  <option value="operator">Despachador / Control en Ruta</option>
-                  <option value="admin">Administrador (Oficina)</option>
+                  <option value="operator">Despachador (Solo Vista Campo)</option>
+                  <option value="admin">Administrador (Panel Oficina)</option>
                 </select>
               </div>
             </div>
@@ -1063,9 +1142,9 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
               </button>
               <button
                 type="submit"
-                className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-extrabold text-amber-400"
+                className="rounded-xl bg-costa-teal-dark px-5 py-2 text-xs font-extrabold text-white hover:bg-costa-teal-deep"
               >
-                Guardar Usuario
+                {userForm.id ? 'Guardar Cambios' : 'Crear Usuario'}
               </button>
             </div>
           </form>

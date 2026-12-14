@@ -290,25 +290,25 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
 
   return (
     <div className="mx-auto w-full max-w-lg px-3.5 pb-12 pt-4 sm:px-4">
-      {/* Banda de turno en patio/ruta — Alto contraste */}
-      <div className="mb-4 rounded-2xl bg-slate-900 p-4 text-white shadow-md border border-slate-800">
+      {/* Banda de turno en patio/ruta — Costa Transport E.I.R.L. */}
+      <div className="mb-4 rounded-2xl bg-gradient-to-br from-costa-teal-deep to-costa-teal-dark p-4 text-white shadow-md border border-costa-teal/30">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
-              Despachador / Control en Ruta
+            <p className="text-[11px] font-bold uppercase tracking-wider text-sky-200">
+              Costa Transport E.I.R.L. · Control en Ruta
             </p>
             <h1 className="text-lg font-extrabold leading-snug">{currentOperator.fullName}</h1>
           </div>
-          <div className="rounded-xl bg-slate-800 px-3 py-1.5 text-right border border-slate-700">
-            <p className="text-[10px] font-semibold uppercase text-slate-400">Turno Hoy</p>
-            <p className="font-mono-num text-sm font-extrabold text-amber-400">
+          <div className="rounded-xl bg-white/10 px-3 py-1.5 text-right border border-white/15">
+            <p className="text-[10px] font-semibold uppercase text-sky-100">Turno Hoy</p>
+            <p className="font-mono-num text-sm font-extrabold text-white">
               {todayLogs.length} desp. · {todayTotalGal.toFixed(1)} gal
             </p>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-950/70 px-3 py-2 text-xs text-slate-200 border border-slate-800">
-          <span className="flex items-center gap-1.5 font-semibold text-slate-300">
-            <Lock className="h-3.5 w-3.5 text-amber-400" />
+        <div className="mt-3 flex items-center justify-between rounded-xl bg-black/25 px-3 py-2 text-xs text-slate-100 border border-white/10">
+          <span className="flex items-center gap-1.5 font-semibold text-sky-100">
+            <Lock className="h-3.5 w-3.5 text-sky-300" />
             Hora servidor (bloqueada)
           </span>
           <span className="font-mono-num font-bold text-white">{formatDateTimePE(serverNow)}</span>
@@ -336,7 +336,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
         <section aria-label="Selección de Unidad de Flota" className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 font-mono-num text-xs font-extrabold text-amber-400">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-costa-crimson font-mono-num text-xs font-extrabold text-white">
                 1
               </span>
               <h2 className="text-base font-extrabold text-slate-900">
@@ -356,7 +356,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar placa tracto (ABC-123), carreta o marca..."
-              className="h-14 w-full rounded-2xl border-2 border-slate-300 bg-white pl-12 pr-10 text-base font-semibold text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none shadow-xs"
+              className="h-14 w-full rounded-2xl border-2 border-slate-300 bg-white pl-12 pr-10 text-base font-semibold text-slate-900 placeholder:text-slate-400 focus:border-costa-teal-dark focus:outline-none shadow-xs"
             />
             {searchQuery && (
               <button
@@ -379,11 +379,11 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
                   id={`select-veh-${veh.tractorPlate}`}
                   type="button"
                   onClick={() => handleSelectVehicle(veh)}
-                  className="group flex w-full items-center justify-between gap-3 rounded-2xl border-2 border-slate-200 bg-white p-4 text-left shadow-xs transition active:scale-[0.99] hover:border-slate-900 hover:shadow-md"
+                  className="group flex w-full items-center justify-between gap-3 rounded-2xl border-2 border-slate-200 bg-white p-4 text-left shadow-xs transition active:scale-[0.99] hover:border-costa-teal-dark hover:shadow-md"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="rounded-lg bg-slate-900 px-2.5 py-1 font-mono-num text-sm font-extrabold text-amber-400">
+                      <span className="rounded-lg bg-costa-teal-dark px-2.5 py-1 font-mono-num text-sm font-extrabold text-white">
                         {veh.tractorPlate}
                       </span>
                       {veh.trailerPlate && (
@@ -412,11 +412,11 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
                         <span className="text-xs font-semibold text-slate-500">km</span>
                       </p>
                     ) : (
-                      <span className="mt-0.5 inline-block rounded-md bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-800">
+                      <span className="mt-0.5 inline-block rounded-md bg-costa-teal-soft px-2 py-0.5 text-[11px] font-bold text-costa-teal-dark">
                         Nuevo (Base)
                       </span>
                     )}
-                    <div className="mt-1 inline-flex items-center text-xs font-bold text-amber-700 group-hover:translate-x-0.5 transition">
+                    <div className="mt-1 inline-flex items-center text-xs font-bold text-costa-crimson group-hover:translate-x-0.5 transition">
                       Elegir <ChevronRight className="h-4 w-4" />
                     </div>
                   </div>
@@ -532,7 +532,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
                   onClick={() => setLoadStatus('loaded')}
                   className={`flex min-h-[52px] items-center justify-center gap-2 rounded-xl border-2 px-3 text-sm font-extrabold transition ${
                     loadStatus === 'loaded'
-                      ? 'border-slate-900 bg-slate-900 text-amber-400 shadow-xs'
+                      ? 'border-slate-900 bg-costa-teal-dark text-white shadow-xs'
                       : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400'
                   }`}
                 >
@@ -545,7 +545,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
                   onClick={() => setLoadStatus('empty')}
                   className={`flex min-h-[52px] items-center justify-center gap-2 rounded-xl border-2 px-3 text-sm font-extrabold transition ${
                     loadStatus === 'empty'
-                      ? 'border-slate-900 bg-slate-900 text-amber-400 shadow-xs'
+                      ? 'border-slate-900 bg-costa-teal-dark text-white shadow-xs'
                       : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400'
                   }`}
                 >
@@ -664,7 +664,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
                   onClick={() => setUnitEntered('gal')}
                   className={`rounded-lg px-3 py-1 text-xs font-extrabold transition ${
                     unitEntered === 'gal'
-                      ? 'bg-slate-900 text-amber-400 shadow-xs'
+                      ? 'bg-costa-teal-dark text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -675,7 +675,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
                   onClick={() => setUnitEntered('liters')}
                   className={`rounded-lg px-3 py-1 text-xs font-extrabold transition ${
                     unitEntered === 'liters'
-                      ? 'bg-slate-900 text-amber-400 shadow-xs'
+                      ? 'bg-costa-teal-dark text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -800,7 +800,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
                   onClick={() => setFuelType(ft)}
                   className={`min-h-[52px] rounded-xl border-2 px-2 py-2 text-center text-xs font-extrabold transition ${
                     fuelType === ft
-                      ? 'border-slate-900 bg-slate-900 text-amber-400 shadow-xs'
+                      ? 'border-slate-900 bg-costa-teal-dark text-white shadow-xs'
                       : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400'
                   }`}
                 >
@@ -950,7 +950,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
             className={`flex min-h-[60px] w-full items-center justify-center gap-2 rounded-2xl px-6 text-base font-extrabold uppercase tracking-wide shadow-md transition active:scale-[0.99] ${
               submitting || (hasUserTypedValues && !validation.valid)
                 ? 'cursor-not-allowed bg-slate-300 text-slate-500'
-                : 'bg-amber-400 text-slate-950 hover:bg-amber-300 border-2 border-slate-950'
+                : 'bg-costa-crimson text-white hover:bg-costa-crimson-dark border-2 border-costa-crimson-dark'
             }`}
           >
             <CheckCircle2 className="h-6 w-6" />
@@ -963,10 +963,10 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
       <section aria-label="Historial reciente del turno" className="mt-7">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-            <Clock className="h-4 w-4 text-slate-500" />
+            <Clock className="h-4 w-4 text-costa-teal" />
             Últimos 5 abastecimientos de hoy
           </h3>
-          <span className="rounded-full bg-slate-200 px-2.5 py-0.5 font-mono-num text-xs font-bold text-slate-700">
+          <span className="rounded-full bg-costa-teal-soft px-2.5 py-0.5 font-mono-num text-xs font-bold text-costa-teal-dark">
             {todayLogs.length} / 5
           </span>
         </div>
@@ -979,7 +979,7 @@ export const FieldOperatorView: React.FC<FieldOperatorViewProps> = ({
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono-num text-xs font-extrabold text-amber-400">
+                  <span className="rounded-md bg-costa-teal-dark px-2 py-0.5 font-mono-num text-xs font-extrabold text-white">
                     {log.tractorPlate}
                   </span>
                   <span className="truncate text-sm font-bold text-slate-900">

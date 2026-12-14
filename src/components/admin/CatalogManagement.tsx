@@ -300,7 +300,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
                 onClick={() => setActiveTab(tab.id as CatalogTab)}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
                   active
-                    ? 'bg-slate-900 text-amber-400 shadow-xs'
+                    ? 'bg-costa-teal-dark text-white shadow-xs'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
@@ -340,7 +340,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
             <button
               type="button"
               onClick={openNewVehicle}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 border-2 border-slate-900 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-costa-crimson border border-costa-crimson-dark px-4 py-2 text-xs font-extrabold text-white hover:bg-costa-crimson-dark transition"
             >
               <Plus className="h-4 w-4" />
               Nueva Unidad
@@ -367,7 +367,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
                     return (
                       <tr key={v.id} className="hover:bg-slate-50">
                         <td className="px-4 py-3">
-                          <span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono-num text-[11px] font-extrabold text-amber-400">
+                          <span className="rounded-md bg-costa-teal-dark px-2 py-0.5 font-mono-num text-[11px] font-extrabold text-white">
                             {v.tractorPlate}
                           </span>
                           <p className="mt-1 font-mono-num text-[11px] font-bold text-slate-600">
@@ -460,7 +460,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
             <button
               type="button"
               onClick={openNewRoute}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 border-2 border-slate-900 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-costa-crimson border border-costa-crimson-dark px-4 py-2 text-xs font-extrabold text-white hover:bg-costa-crimson-dark transition"
             >
               <Plus className="h-4 w-4" />
               Nueva Ruta
@@ -539,7 +539,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
             <button
               type="button"
               onClick={openNewUser}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 border-2 border-slate-900 px-4 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-300 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-costa-crimson border border-costa-crimson-dark px-4 py-2 text-xs font-extrabold text-white hover:bg-costa-crimson-dark transition"
             >
               <Plus className="h-4 w-4" />
               Nuevo Usuario
@@ -573,7 +573,7 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
                             u.role === 'admin'
-                              ? 'bg-slate-900 text-amber-400'
+                              ? 'bg-costa-teal-dark text-white'
                               : 'bg-blue-100 text-blue-800'
                           }`}
                         >

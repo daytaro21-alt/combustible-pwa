@@ -59,8 +59,8 @@ export function generateOdometerEvidencePhoto(params: {
 
     <!-- Ticket / Surtidor de Grifo -->
     <rect x="540" y="64" width="212" height="318" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
-    <rect x="540" y="64" width="212" height="44" rx="14" fill="#0f172a"/>
-    <text x="646" y="92" text-anchor="middle" fill="#fbbf24" font-family="Arial, sans-serif" font-weight="800" font-size="14" letter-spacing="1.2">TICKET GRIFO / SURTIDOR</text>
+    <rect x="540" y="64" width="212" height="44" rx="14" fill="#154C60"/>
+    <text x="646" y="92" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="1">COSTA TRANSPORT · TICKET</text>
 
     <text x="646" y="136" text-anchor="middle" fill="#475569" font-family="Arial, sans-serif" font-size="11" font-weight="700">DIÉSEL B5 S50 · DESPACHO</text>
     <line x1="560" y1="150" x2="732" y2="150" stroke="#cbd5e1" stroke-dasharray="4 4"/>
@@ -69,17 +69,17 @@ export function generateOdometerEvidencePhoto(params: {
     <text x="646" y="218" text-anchor="middle" fill="#0f172a" font-family="Courier New, monospace" font-weight="800" font-size="36">${quantityGal.toFixed(1)}</text>
     <text x="646" y="240" text-anchor="middle" fill="#0f172a" font-family="Arial, sans-serif" font-weight="800" font-size="13">GALONES US</text>
 
-    <rect x="562" y="260" width="168" height="48" rx="8" fill="#e2e8f0"/>
-    <text x="646" y="280" text-anchor="middle" fill="#475569" font-family="Arial, sans-serif" font-size="10" font-weight="700">EQUIVALENTE</text>
-    <text x="646" y="299" text-anchor="middle" fill="#0f172a" font-family="Courier New, monospace" font-weight="800" font-size="16">${pumpLitres} L</text>
+    <rect x="562" y="260" width="168" height="48" rx="8" fill="#e6f2f6"/>
+    <text x="646" y="280" text-anchor="middle" fill="#154c60" font-family="Arial, sans-serif" font-size="10" font-weight="700">EQUIVALENTE</text>
+    <text x="646" y="299" text-anchor="middle" fill="#0e3545" font-family="Courier New, monospace" font-weight="800" font-size="16">${pumpLitres} L</text>
 
     <text x="646" y="336" text-anchor="middle" fill="#334155" font-family="Courier New, monospace" font-size="11" font-weight="700">PLACA: ${tractorPlate}</text>
     <text x="646" y="356" text-anchor="middle" fill="#15803d" font-family="Arial, sans-serif" font-size="12" font-weight="800">✓ COMPROBANTE OK</text>
 
     <!-- Sello de agua cámara de campo -->
-    <rect x="44" y="420" width="712" height="72" rx="12" fill="#020617" fill-opacity="0.9" stroke="#334155" stroke-width="1.5"/>
-    <text x="64" y="450" fill="#f59e0b" font-family="Courier New, monospace" font-weight="700" font-size="14">EVIDENCIA DE RUTA · FUELTRACK FLOTA CAM</text>
-    <text x="64" y="476" fill="#cbd5e1" font-family="Courier New, monospace" font-size="12">UNIDAD: ${unitLabel} | ODO: ${odometerKm.toLocaleString('es-PE')} KM | COND: ${driverName.slice(0, 22)} | ${timestampLabel}</text>
+    <rect x="44" y="420" width="712" height="72" rx="12" fill="#0e3545" fill-opacity="0.95" stroke="#216b85" stroke-width="1.5"/>
+    <text x="64" y="450" fill="#7dd3fc" font-family="Courier New, monospace" font-weight="700" font-size="14">EVIDENCIA DE RUTA · COSTA TRANSPORT E.I.R.L.</text>
+    <text x="64" y="476" fill="#e2e8f0" font-family="Courier New, monospace" font-size="12">UNIDAD: ${unitLabel} | ODO: ${odometerKm.toLocaleString('es-PE')} KM | COND: ${driverName.slice(0, 22)} | ${timestampLabel}</text>
   </svg>`;
 
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

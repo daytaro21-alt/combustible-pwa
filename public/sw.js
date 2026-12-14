@@ -1,5 +1,5 @@
-const CACHE_NAME = 'fueltrack-pwa-v1';
-const CORE_ASSETS = ['/', '/manifest.webmanifest', '/icon.svg'];
+const CACHE_NAME = 'costa-transport-pwa-v1';
+const CORE_ASSETS = ['/', '/manifest.webmanifest', '/icon.svg', '/logo-costa-transport.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

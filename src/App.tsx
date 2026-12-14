@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Building2,
-  Smartphone,
-  Truck,
-  Wifi,
-  WifiOff,
-} from 'lucide-react';
+import { Building2, Smartphone, Wifi, WifiOff } from 'lucide-react';
 import { AdminPanel } from './components/admin/AdminPanel';
 import { FieldOperatorView } from './components/operator/FieldOperatorView';
 import { PhotoEvidenceModal } from './components/shared/PhotoEvidenceModal';
@@ -125,48 +119,58 @@ export function App() {
 
   if (loading || !snapshot || !currentOperator || !currentAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-white text-slate-900">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-slate-950">
-            <Truck className="h-7 w-7" />
-          </div>
-          <p className="text-sm font-bold tracking-wide">Cargando FuelTrack Flota...</p>
+          <img
+            src="/logo-costa-transport.png"
+            alt="Costa Transport E.I.R.L."
+            className="mx-auto mb-4 h-12 w-auto object-contain"
+          />
+          <p className="text-sm font-bold tracking-wide text-costa-teal-dark">
+            Cargando sistema de flota — Costa Transport E.I.R.L....
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6] text-slate-900 flex flex-col">
-      {/* Barra superior persistente con selector rápido de rol */}
-      <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950 text-white shadow-md">
+    <div className="min-h-screen bg-[#F4F7F9] text-slate-900 flex flex-col">
+      {/* Barra superior corporativa Costa Transport E.I.R.L. */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-xs">
+        {/* Franja superior corporativa (burdeos + azul petróleo) */}
+        <div className="h-1 w-full bg-gradient-to-r from-costa-crimson via-costa-teal to-costa-teal-dark" />
+
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6">
-          {/* Marca */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-slate-950 shadow-xs">
-              <Truck className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-extrabold tracking-tight sm:text-base">
-                  FuelTrack <span className="text-amber-400">Flota</span>
+          {/* Logotipo oficial Costa Transport E.I.R.L. */}
+          <div className="flex items-center gap-3">
+            <img
+              src="/logo-costa-transport.png"
+              alt="Costa Transport E.I.R.L."
+              className="h-8 w-auto object-contain sm:h-9"
+            />
+            <div className="hidden sm:block h-7 w-px bg-slate-200" />
+            <div className="hidden sm:block">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-extrabold tracking-tight text-costa-teal-dark">
+                  COSTA TRANSPORT E.I.R.L.
                 </span>
-                <span className="hidden sm:inline-block rounded-md bg-slate-800 px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-slate-300 border border-slate-700">
+                <span className="rounded-md bg-costa-teal-soft px-1.5 py-0.5 font-mono-num text-[10px] font-bold text-costa-teal-dark">
                   PWA
                 </span>
               </div>
-              <p className="hidden sm:block text-[11px] text-slate-400 leading-none mt-0.5">
-                Transporte de carga pesada · Control de Km/Gal y odómetros
+              <p className="text-[11px] font-medium text-slate-500 leading-none mt-0.5">
+                Control de combustible, odómetros y rendimiento Km/Gal
               </p>
             </div>
           </div>
 
-          {/* Selector Rápido de Rol (Despachador en Ruta vs. Administrador en Oficina) */}
+          {/* Selector Rápido de Rol (Despachador en Ruta vs. Oficina) */}
           <div className="flex items-center gap-2">
             <div
               role="tablist"
               aria-label="Selector de rol de usuario"
-              className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-700"
+              className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200"
             >
               <button
                 id="role-switch-operator"
@@ -176,8 +180,8 @@ export function App() {
                 onClick={() => setActiveRole('operator')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                   activeRole === 'operator'
-                    ? 'bg-amber-400 text-slate-950 shadow-xs'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-costa-teal-dark text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Smartphone className="h-3.5 w-3.5" />
@@ -192,8 +196,8 @@ export function App() {
                 onClick={() => setActiveRole('admin')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
                   activeRole === 'admin'
-                    ? 'bg-amber-400 text-slate-950 shadow-xs'
-                    : 'text-slate-300 hover:text-white'
+                    ? 'bg-costa-teal-dark text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
@@ -204,8 +208,8 @@ export function App() {
             <span
               className={`hidden md:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold border ${
                 isOnline
-                  ? 'border-emerald-800 bg-emerald-950/70 text-emerald-300'
-                  : 'border-amber-700 bg-amber-950/70 text-amber-300'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border-amber-300 bg-amber-50 text-amber-900'
               }`}
               title={
                 snapshot.backendMode === 'supabase'
@@ -254,6 +258,11 @@ export function App() {
           />
         )}
       </main>
+
+      {/* Pie institucional sutil */}
+      <footer className="border-t border-slate-200 bg-white py-3 text-center text-[11px] font-medium text-slate-500">
+        © {new Date().getFullYear()} <strong className="text-costa-teal-dark">Costa Transport E.I.R.L.</strong> · Sistema de Control de Combustible y Rendimiento de Flota
+      </footer>
 
       {/* Visor modal de fotografía de tablero y ticket */}
       <PhotoEvidenceModal

@@ -1,5 +1,5 @@
 -- ============================================================================
--- FuelTrack Flota — Esquema de Base de Datos PostgreSQL / Supabase
+-- Costa Transport E.I.R.L. — Esquema de Base de Datos PostgreSQL / Supabase
 -- Control de abastecimiento de combustible para Transporte de Carga Pesada
 -- (Tractocamiones, Tráileres, Camiones de Ruta y Unidades Escolta)
 -- ============================================================================

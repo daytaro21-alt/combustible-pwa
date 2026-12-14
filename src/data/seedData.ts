@@ -34,7 +34,7 @@ export const SEED_PROFILES: Profile[] = [
   {
     id: 'usr-op-1',
     fullName: 'Carlos Mendoza Quispe',
-    email: 'cmendoza@transportecarga.pe',
+    email: 'cmendoza@costatransport.pe',
     phone: '+51 984 512 309',
     employeeCode: 'DESP-01',
     role: 'operator',
@@ -44,7 +44,7 @@ export const SEED_PROFILES: Profile[] = [
   {
     id: 'usr-op-2',
     fullName: 'Jorge Luis Paredes',
-    email: 'jparedes@transportecarga.pe',
+    email: 'jparedes@costatransport.pe',
     phone: '+51 972 440 811',
     employeeCode: 'DESP-02',
     role: 'operator',
@@ -54,7 +54,7 @@ export const SEED_PROFILES: Profile[] = [
   {
     id: 'usr-admin-1',
     fullName: 'Ing. Valeria Rojas Salazar',
-    email: 'vrojas@transportecarga.pe',
+    email: 'vrojas@costatransport.pe',
     phone: '+51 991 302 114',
     employeeCode: 'ADM-01',
     role: 'admin',
@@ -64,7 +64,7 @@ export const SEED_PROFILES: Profile[] = [
   {
     id: 'usr-admin-2',
     fullName: 'Ing. Marcos Herrera Soto',
-    email: 'mherrera@transportecarga.pe',
+    email: 'mherrera@costatransport.pe',
     phone: '+51 998 764 210',
     employeeCode: 'ADM-02',
     role: 'admin',

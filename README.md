@@ -1,32 +1,31 @@
-# React + TypeScript + Vite
+# Costa Transport E.I.R.L. — Control de Combustible y Flota (PWA)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicación Web Progresiva (PWA) diseñada a medida para **Costa Transport E.I.R.L.** para el control y gestión de abastecimiento de combustible, odómetros en kilómetros y rendimiento `Km/Gal` de tractocamiones, tráileres y camiones de carga pesada.
 
-Currently, two official plugins are available:
+## Funcionalidades Principales
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### 1. Vista Operativa en Ruta / Patio (Mobile-First)
+* Buscador rápido por **Placa de Tracto** (`ABC-123`) o **Placa de Carreta** (`T1A-987`).
+* Registro de **Conductor asignado**, estado de carga (**Cargado / Vacío**), **Ruta / Operación** y hora bloqueada del servidor.
+* **Validación antifraude en vivo:**
+  * Odómetro en kilómetros enteros estrictamente mayor al último registrado.
+  * Bloqueo si la carga en galones/litros excede la capacidad máxima del tanque.
+  * Alerta preventiva si el rendimiento proyectado (`Km/Gal`) cae en **15% o más** respecto al esperado.
+* Evidencia fotográfica del tablero/odómetro y ticket de grifo + historial de los últimos 5 abastecimientos del turno.
 
-## React Compiler
+### 2. Panel de Administración en Oficina (Desktop-First)
+* **5 KPIs ejecutivos:** Consumo Total (Gal), Kilómetros Recorridos, Rendimiento Promedio (`Km/Gal`), Gasto Total Estimado y Alertas de Bajo Rendimiento.
+* **Gráficos analíticos (Recharts):** Rendimiento Real vs. Esperado por unidad, Consumo diario y Consumo por Ruta.
+* **Tabla Maestra:** Cálculo automático de distancia recorrida y `Km/Gal`, etiqueta `Odómetro base`, alerta roja `Bajo rendimiento (Posible fuga/exceso)`, visor modal de tablero/ticket y exportación a **Excel (`.xlsx`)** y **CSV**.
+* **Catálogos CRUD:** Gestión de Unidades/Flota, Rutas/Operaciones, Usuarios y tarifas de combustible.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Ejecución Local
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Conexión a Supabase (Producción)
+1. Ejecuta `supabase/schema.sql` (y opcionalmente `supabase/seed.sql`) en tu proyecto de Supabase y crea el bucket público `fuel-evidences`.
+2. Copia `.env.example` a `.env` y completa `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.

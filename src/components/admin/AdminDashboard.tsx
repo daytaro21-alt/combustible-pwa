@@ -586,7 +586,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     }}
                     formatter={(value: unknown) => [`${Number(value).toFixed(1)} gal`, 'Abastecido']}
                   />
-                  <Bar dataKey="gallons" fill="#D97706" radius={[6, 6, 0, 0]} maxBarSize={38} />
+                  <Bar dataKey="gallons" fill="#216B85" radius={[6, 6, 0, 0]} maxBarSize={38} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -635,7 +635,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       return row ? row.fullName : String(label);
                     }}
                   />
-                  <Bar dataKey="gallons" fill="#1E293B" radius={[0, 6, 6, 0]} barSize={26} />
+                  <Bar dataKey="gallons" fill="#154C60" radius={[0, 6, 6, 0]} barSize={26} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -662,7 +662,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={onJumpToAlerts}
-                className="text-xs font-extrabold text-red-700 hover:underline"
+                className="text-xs font-extrabold text-costa-crimson hover:underline"
               >
                 Ver todas →
               </button>
@@ -677,7 +677,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono-num text-xs font-extrabold text-amber-400">
+                    <span className="rounded-md bg-costa-teal-dark px-2 py-0.5 font-mono-num text-xs font-extrabold text-white">
                       {log.tractorPlate}
                     </span>
                     <span className="text-xs font-extrabold text-slate-900">

@@ -1,12 +1,12 @@
 -- ============================================================================
--- FuelTrack Flota — Datos Iniciales (Seed SQL para Supabase)
+-- Costa Transport E.I.R.L. — Datos Iniciales (Seed SQL para Supabase)
 -- Transporte de Carga Pesada (Tractocamiones, Tráileres y Camiones de Ruta)
 -- ============================================================================
 
 INSERT INTO public.profiles (id, full_name, email, phone, employee_code, role, active) VALUES
-  ('11111111-1111-1111-1111-111111111101', 'Carlos Mendoza Quispe', 'cmendoza@transportecarga.pe', '+51 984 512 309', 'DESP-01', 'operator', true),
-  ('11111111-1111-1111-1111-111111111102', 'Jorge Luis Paredes', 'jparedes@transportecarga.pe', '+51 972 440 811', 'DESP-02', 'operator', true),
-  ('11111111-1111-1111-1111-111111111103', 'Ing. Valeria Rojas Salazar', 'vrojas@transportecarga.pe', '+51 991 302 114', 'ADM-01', 'admin', true)
+  ('11111111-1111-1111-1111-111111111101', 'Carlos Mendoza Quispe', 'cmendoza@costatransport.pe', '+51 984 512 309', 'DESP-01', 'operator', true),
+  ('11111111-1111-1111-1111-111111111102', 'Jorge Luis Paredes', 'jparedes@costatransport.pe', '+51 972 440 811', 'DESP-02', 'operator', true),
+  ('11111111-1111-1111-1111-111111111103', 'Ing. Valeria Rojas Salazar', 'vrojas@costatransport.pe', '+51 991 302 114', 'ADM-01', 'admin', true)
 ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO public.routes (id, code, name, origin, destination, cost_center, supervisor, status) VALUES

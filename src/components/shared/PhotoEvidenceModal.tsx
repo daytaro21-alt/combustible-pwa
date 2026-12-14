@@ -44,17 +44,17 @@ export const PhotoEvidenceModal: React.FC<PhotoEvidenceModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabecera del modal */}
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-900 px-5 py-4 text-white">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-costa-teal-deep px-5 py-4 text-white">
           <div className="flex items-center gap-3">
-            <span className="rounded-lg bg-amber-400 px-2.5 py-1 font-mono-num text-sm font-extrabold text-slate-950">
+            <span className="rounded-lg bg-costa-crimson px-2.5 py-1 font-mono-num text-sm font-extrabold text-white border border-white/20">
               {log.tractorPlate}
             </span>
             <div>
               <h3 className="text-base font-bold leading-tight">
-                Auditoría de Tablero / Ticket — {log.vehicleBrand} {log.vehicleModel}
+                Costa Transport E.I.R.L. · Auditoría — {log.vehicleBrand} {log.vehicleModel}
                 {log.trailerPlate ? ` (Carreta ${log.trailerPlate})` : ''}
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-200/90">
                 Verifique que el odómetro y el ticket del grifo coincidan con el registro digitado
               </p>
             </div>
@@ -62,7 +62,7 @@ export const PhotoEvidenceModal: React.FC<PhotoEvidenceModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-300 hover:bg-slate-800 hover:text-white transition"
+            className="rounded-lg p-2 text-slate-200 hover:bg-white/10 hover:text-white transition"
             aria-label="Cerrar visor"
           >
             <X className="h-5 w-5" />

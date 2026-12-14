@@ -51,7 +51,7 @@ export function exportFuelLogsToExcel(logs: EnrichedFuelLog[], currencySymbol: s
   worksheet['!cols'] = colWidths;
 
   const stamp = new Date().toISOString().slice(0, 10);
-  XLSX.writeFile(workbook, `FuelTrack_Flota_Abastecimientos_${stamp}.xlsx`);
+  XLSX.writeFile(workbook, `CostaTransport_Combustible_${stamp}.xlsx`);
 }
 
 export function exportFuelLogsToCsv(logs: EnrichedFuelLog[], currencySymbol: string): void {
@@ -77,7 +77,7 @@ export function exportFuelLogsToCsv(logs: EnrichedFuelLog[], currencySymbol: str
   const a = document.createElement('a');
   const stamp = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `FuelTrack_Flota_Abastecimientos_${stamp}.csv`;
+  a.download = `CostaTransport_Combustible_${stamp}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }

@@ -76,8 +76,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       {/* Cabecera de Oficina */}
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-700">
-            Control de Operaciones en Oficina · {currentAdmin.fullName}
+          <p className="text-xs font-extrabold uppercase tracking-wider text-costa-crimson">
+            Costa Transport E.I.R.L. · Operaciones en Oficina ({currentAdmin.fullName})
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
             Gestión de Combustible y Rendimiento de Flota (Km/Gal)
@@ -94,7 +94,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setSection('dashboard')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
               section === 'dashboard'
-                ? 'bg-slate-900 text-amber-400 shadow-xs'
+                ? 'bg-costa-teal-dark text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
@@ -111,14 +111,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             }}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
               section === 'table'
-                ? 'bg-slate-900 text-amber-400 shadow-xs'
+                ? 'bg-costa-teal-dark text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             <TableProperties className="h-4 w-4" />
             Tabla Maestra
             {lowEfficiencyCount > 0 && (
-              <span className="rounded-full bg-red-600 px-1.5 py-0.5 font-mono-num text-[10px] font-extrabold text-white">
+              <span className="rounded-full bg-costa-crimson px-1.5 py-0.5 font-mono-num text-[10px] font-extrabold text-white">
                 {lowEfficiencyCount}
               </span>
             )}
@@ -130,7 +130,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onClick={() => setSection('catalogs')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${
               section === 'catalogs'
-                ? 'bg-slate-900 text-amber-400 shadow-xs'
+                ? 'bg-costa-teal-dark text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >

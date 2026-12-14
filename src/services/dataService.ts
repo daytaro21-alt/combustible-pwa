@@ -17,11 +17,11 @@ import type {
 import { toGallons, validateFuelLog } from '../utils/fuelRules';
 
 const STORAGE_KEYS = {
-  vehicles: 'fueltrack_flota_v2_vehicles',
-  routes: 'fueltrack_flota_v2_routes',
-  profiles: 'fueltrack_flota_v2_profiles',
-  fuelLogs: 'fueltrack_flota_v2_fuel_logs',
-  pricing: 'fueltrack_flota_v2_pricing',
+  vehicles: 'costa_transport_v1_vehicles',
+  routes: 'costa_transport_v1_routes',
+  profiles: 'costa_transport_v1_profiles',
+  fuelLogs: 'costa_transport_v1_fuel_logs',
+  pricing: 'costa_transport_v1_pricing',
 };
 
 export interface AppSnapshot {

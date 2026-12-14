@@ -19,6 +19,7 @@ import { enrichFuelLogs } from './utils/fuelRules';
 export function App() {
   const [snapshot, setSnapshot] = useState<AppSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeRole, setActiveRole] = useState<UserRole>(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       return 'operator';
@@ -31,9 +32,19 @@ export function App() {
   );
 
   const reloadData = useCallback(async () => {
-    const snap = await dataRepository.loadSnapshot();
-    setSnapshot(snap);
-    setLoading(false);
+    try {
+      setLoadError(null);
+      const snap = await dataRepository.loadSnapshot();
+      setSnapshot(snap);
+    } catch (err) {
+      setLoadError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo conectar con la base de datos de Supabase.'
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -117,7 +128,40 @@ export function App() {
     setSnapshot(snap);
   };
 
-  if (loading || !snapshot || !currentOperator || !currentAdmin) {
+  if (loadError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F4F7F9] p-6 text-slate-900">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-md space-y-4">
+          <img
+            src="/logo-costa-transport.png"
+            alt="Costa Transport E.I.R.L."
+            className="mx-auto h-10 w-auto object-contain"
+          />
+          <h1 className="text-base font-extrabold text-costa-crimson">
+            Error de conexión con Supabase
+          </h1>
+          <p className="text-xs font-medium text-slate-600">{loadError}</p>
+          <p className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-left text-[11px] text-slate-600">
+            Verifique que ejecutó <code>supabase/schema.sql</code> y <code>supabase/seed.sql</code>{' '}
+            en su proyecto de Supabase y que <code>VITE_SUPABASE_URL</code> y{' '}
+            <code>VITE_SUPABASE_ANON_KEY</code> estén configuradas en Vercel.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              reloadData();
+            }}
+            className="w-full rounded-xl bg-costa-teal-dark py-2.5 text-xs font-extrabold text-white hover:bg-costa-teal-deep"
+          >
+            Reintentar conexión
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading || !snapshot) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-white text-slate-900">
         <div className="text-center">
@@ -129,6 +173,34 @@ export function App() {
           <p className="text-sm font-bold tracking-wide text-costa-teal-dark">
             Cargando sistema de flota — Costa Transport E.I.R.L....
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentOperator || !currentAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F4F7F9] p-6 text-slate-900">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-md space-y-3">
+          <img
+            src="/logo-costa-transport.png"
+            alt="Costa Transport E.I.R.L."
+            className="mx-auto h-10 w-auto object-contain"
+          />
+          <h1 className="text-base font-extrabold text-costa-teal-dark">
+            Base de datos conectada sin usuarios iniciales
+          </h1>
+          <p className="text-xs text-slate-600">
+            Ejecute <code>supabase/seed.sql</code> en el SQL Editor de Supabase para cargar los
+            usuarios, rutas y unidades iniciales de Costa Transport E.I.R.L.
+          </p>
+          <button
+            type="button"
+            onClick={() => reloadData()}
+            className="w-full rounded-xl bg-costa-teal-dark py-2.5 text-xs font-extrabold text-white"
+          >
+            Recargar
+          </button>
         </div>
       </div>
     );

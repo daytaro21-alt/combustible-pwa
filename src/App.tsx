@@ -37,11 +37,13 @@ export function App() {
       const snap = await dataRepository.loadSnapshot();
       setSnapshot(snap);
     } catch (err) {
-      setLoadError(
+      const msg =
         err instanceof Error
           ? err.message
-          : 'No se pudo conectar con la base de datos de Supabase.'
-      );
+          : typeof err === 'object' && err !== null && 'message' in err
+            ? String((err as { message?: unknown }).message)
+            : 'No se pudo conectar con la base de datos de Supabase.';
+      setLoadError(msg);
     } finally {
       setLoading(false);
     }
@@ -140,7 +142,9 @@ export function App() {
           <h1 className="text-base font-extrabold text-costa-crimson">
             Error de conexión con Supabase
           </h1>
-          <p className="text-xs font-medium text-slate-600">{loadError}</p>
+          <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-left font-mono-num text-[11px] font-bold text-red-900 break-words">
+            {loadError}
+          </div>
           <p className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-left text-[11px] text-slate-600">
             Verifique que ejecutó <code>supabase/schema.sql</code> y <code>supabase/seed.sql</code>{' '}
             en su proyecto de Supabase y que <code>VITE_SUPABASE_URL</code> y{' '}

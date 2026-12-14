@@ -307,10 +307,15 @@ class SupabaseRepository implements FuelDataRepository {
       this.client.from('fuel_logs').select('*').order('logged_at', { ascending: false }),
     ]);
 
-    if (vehRes.error) throw vehRes.error;
-    if (routeRes.error) throw routeRes.error;
-    if (profRes.error) throw profRes.error;
-    if (logsRes.error) throw logsRes.error;
+    const formatPgError = (table: string, err: { code?: string; message?: string; hint?: string; details?: string }) =>
+      new Error(
+        `[${table}${err.code ? ` · ${err.code}` : ''}] ${err.message ?? 'Error desconocido'}${err.hint ? ` (${err.hint})` : ''}${err.details ? ` — ${err.details}` : ''}`
+      );
+
+    if (vehRes.error) throw formatPgError('vehicles', vehRes.error);
+    if (routeRes.error) throw formatPgError('routes', routeRes.error);
+    if (profRes.error) throw formatPgError('profiles', profRes.error);
+    if (logsRes.error) throw formatPgError('fuel_logs', logsRes.error);
 
     const vehicles: Vehicle[] = (vehRes.data ?? []).map((r) => ({
       id: r.id,

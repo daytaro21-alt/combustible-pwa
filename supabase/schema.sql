@@ -236,6 +236,10 @@ ALTER TABLE public.fuel_logs ENABLE ROW LEVEL SECURITY;
 -- y VITE_SUPABASE_ANON_KEY, manteniendo 100% activos los triggers antifraude
 -- de PostgreSQL (odómetro estricto, capacidad de tanque y fecha del servidor).
 -- ============================================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
 CREATE POLICY "PWA read/write profiles" ON public.profiles
   FOR ALL USING (true) WITH CHECK (true);
 

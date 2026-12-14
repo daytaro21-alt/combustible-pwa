@@ -584,13 +584,31 @@ class SupabaseRepository implements FuelDataRepository {
   }
 }
 
-export function createDataRepository(): FuelDataRepository {
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-  const bucket = (import.meta.env.VITE_STORAGE_BUCKET as string | undefined) || 'fuel-evidences';
+function normalizeSupabaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  const parsed = new URL(trimmed);
+  // Si alguien pegó el link del dashboard (https://supabase.com/dashboard/project/<ref>), convertirlo al host API real
+  const dashMatch = parsed.pathname.match(/\/project\/([a-z0-9]+)/i);
+  if (parsed.hostname.endsWith('supabase.com') && dashMatch?.[1]) {
+    return `https://${dashMatch[1]}.supabase.co`;
+  }
+  // Eliminar cualquier ruta extra como /rest/v1 o barras finales para evitar PGRST125
+  return parsed.origin;
+}
 
-  if (url && anonKey && url.startsWith('http')) {
-    return new SupabaseRepository(url, anonKey, bucket);
+export function createDataRepository(): FuelDataRepository {
+  const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
+  const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
+  const bucket =
+    ((import.meta.env.VITE_STORAGE_BUCKET as string | undefined) || 'fuel-evidences').trim();
+
+  if (rawUrl && rawAnonKey && rawUrl.startsWith('http')) {
+    try {
+      const cleanUrl = normalizeSupabaseUrl(rawUrl);
+      return new SupabaseRepository(cleanUrl, rawAnonKey, bucket);
+    } catch {
+      return new SupabaseRepository(rawUrl, rawAnonKey, bucket);
+    }
   }
   return new LocalStorageRepository();
 }

@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'operator';
+export type UserRole = 'admin' | 'operator' | 'taller';
 
 export type VehicleStatus = 'active' | 'maintenance' | 'retired';
 

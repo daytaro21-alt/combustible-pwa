@@ -10,6 +10,7 @@ import {
   Mail,
   ShieldCheck,
   Smartphone,
+  Wrench,
 } from 'lucide-react';
 import type { Profile, UserRole } from '../../types/domain';
 import { authService } from '../../services/authService';
@@ -83,10 +84,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ initialError, onAuthentica
                 Costa Transport E.I.R.L.
               </p>
               <h1 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900">
-                Control de Combustible y Flota
+                Sistema de Combustible y Almacén
               </h1>
               <p className="mt-1 text-xs font-medium text-slate-500">
-                Inicia sesión con tu cuenta corporativa para acceder al sistema
+                Inicia sesión con tu cuenta corporativa para acceder a tu módulo asignado
               </p>
             </div>
 
@@ -190,7 +191,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ initialError, onAuthentica
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-2">
                     <button
                       id="btn-demo-admin"
                       type="button"
@@ -199,18 +200,30 @@ export const LoginView: React.FC<LoginViewProps> = ({ initialError, onAuthentica
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-costa-teal-dark/25 bg-white px-3 py-2.5 text-xs font-extrabold text-costa-teal-dark hover:border-costa-teal-dark hover:bg-costa-teal-soft/40 transition cursor-pointer"
                     >
                       <Building2 className="h-3.5 w-3.5" />
-                      Entrar como Admin Demo
+                      Entrar como Admin Demo (Combustible + Almacén)
                     </button>
-                    <button
-                      id="btn-demo-operator"
-                      type="button"
-                      disabled={submitting}
-                      onClick={() => handleDemoLogin('operator')}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-costa-crimson/25 bg-white px-3 py-2.5 text-xs font-extrabold text-costa-crimson hover:border-costa-crimson hover:bg-costa-crimson-soft transition cursor-pointer"
-                    >
-                      <Smartphone className="h-3.5 w-3.5" />
-                      Entrar como Despachador Demo
-                    </button>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <button
+                        id="btn-demo-operator"
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => handleDemoLogin('operator')}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-costa-crimson/25 bg-white px-3 py-2.5 text-xs font-extrabold text-costa-crimson hover:border-costa-crimson hover:bg-costa-crimson-soft transition cursor-pointer"
+                      >
+                        <Smartphone className="h-3.5 w-3.5" />
+                        Despachador Demo
+                      </button>
+                      <button
+                        id="btn-demo-taller"
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => handleDemoLogin('taller')}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-slate-300 bg-white px-3 py-2.5 text-xs font-extrabold text-slate-800 hover:border-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                      >
+                        <Wrench className="h-3.5 w-3.5 text-costa-teal" />
+                        Taller / Almacén Demo
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}

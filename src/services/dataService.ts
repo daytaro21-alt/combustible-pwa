@@ -86,7 +86,14 @@ class LocalStorageRepository implements FuelDataRepository {
   async loadSnapshot(): Promise<AppSnapshot> {
     const vehicles = readJson<Vehicle[]>(STORAGE_KEYS.vehicles, () => SEED_VEHICLES);
     const routes = readJson<Route[]>(STORAGE_KEYS.routes, () => SEED_ROUTES);
-    const profiles = readJson<Profile[]>(STORAGE_KEYS.profiles, () => SEED_PROFILES);
+    const storedProfiles = readJson<Profile[]>(STORAGE_KEYS.profiles, () => SEED_PROFILES);
+    const hasTaller = storedProfiles.some((p) => p.role === 'taller');
+    const tallerSeed = SEED_PROFILES.find((p) => p.role === 'taller');
+    const profiles =
+      !hasTaller && tallerSeed ? [...storedProfiles, tallerSeed] : storedProfiles;
+    if (!hasTaller && tallerSeed) {
+      writeJson(STORAGE_KEYS.profiles, profiles);
+    }
     const fuelLogs = readJson<FuelLog[]>(STORAGE_KEYS.fuelLogs, () => buildSeedFuelLogs());
     const pricing = readJson<FuelPricing>(STORAGE_KEYS.pricing, () => DEFAULT_FUEL_PRICING);
 

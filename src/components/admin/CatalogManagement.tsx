@@ -617,11 +617,17 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
                             u.role === 'admin'
                               ? 'bg-costa-teal-dark text-white'
-                              : 'bg-blue-100 text-blue-800'
+                              : u.role === 'taller'
+                                ? 'bg-amber-100 text-amber-900'
+                                : 'bg-blue-100 text-blue-800'
                           }`}
                         >
                           <Shield className="h-3 w-3" />
-                          {u.role === 'admin' ? 'Administrador' : 'Despachador / Ruta'}
+                          {u.role === 'admin'
+                            ? 'Administrador'
+                            : u.role === 'taller'
+                              ? 'Taller / Almacén'
+                              : 'Despachador (Combustible)'}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -1127,8 +1133,9 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
                   onChange={(e) => setUserForm({ ...userForm, role: e.target.value as UserRole })}
                   className="h-10 w-full rounded-xl border border-slate-300 px-3 text-sm font-bold"
                 >
-                  <option value="operator">Despachador (Solo Vista Campo)</option>
-                  <option value="admin">Administrador (Panel Oficina)</option>
+                  <option value="operator">Despachador (Solo Combustible Campo)</option>
+                  <option value="taller">Taller / Almacén (Solo Salida Repuestos)</option>
+                  <option value="admin">Administrador (Combustible + Almacén)</option>
                 </select>
               </div>
             </div>

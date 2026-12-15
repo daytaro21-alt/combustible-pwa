@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Costa Transport E.I.R.L. — Paleta Corporativa Unificada (Combustible + Almacén/Taller) */
   --color-costa-teal: #216b85;
   --color-costa-teal-dark: #154c60;
   --color-costa-teal-deep: #0e3545;
@@ -8,12 +12,23 @@
   --color-costa-crimson: #8c1622;
   --color-costa-crimson-dark: #6e1019;
   --color-costa-crimson-soft: #fdf2f3;
+
+  /* Tokens utilizados por el módulo Almacén y Taller */
+  --color-costa-blue: #297392;
+  --color-costa-blue-dark: #1f5a73;
+  --color-costa-blue-light: #e8f3f8;
+  --color-costa-navy: #0f2734;
+  --color-costa-navy-soft: #163647;
+  --color-costa-red: #8d1824;
+  --color-costa-red-dark: #70121c;
+  --color-costa-red-light: #fdf1f2;
+  --color-costa-charcoal: #333333;
 }
 
 @layer base {
-  :root {
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
   }
 
   body {
@@ -29,7 +44,32 @@
   }
 }
 
-/* Scrollbar sutil para tablas en escritorio */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.plate-chip {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(15, 39, 52, 0.1);
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInSlide 0.2s ease-out both;
+}
+
+/* Scrollbar sutil */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

@@ -62,13 +62,16 @@ async function fetchSupabaseProfile(userId: string): Promise<Profile | null> {
         ? data.active
         : true;
 
+  const normalizedRole: UserRole =
+    data.role === 'admin' ? 'admin' : data.role === 'taller' ? 'taller' : 'operator';
+
   return {
     id: data.id,
     fullName: data.full_name,
     email: data.email,
     phone: data.phone ?? '',
     employeeCode: data.employee_code ?? '',
-    role: (data.role === 'admin' ? 'admin' : 'operator') as UserRole,
+    role: normalizedRole,
     active: isActive,
     createdAt: data.created_at,
   };

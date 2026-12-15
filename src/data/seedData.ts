@@ -62,6 +62,16 @@ export const SEED_PROFILES: Profile[] = [
     createdAt: daysAgoAt(180, 8, 0),
   },
   {
+    id: 'usr-taller-1',
+    fullName: 'Roberto Carlos Quispe',
+    email: 'taller@costatransport.pe',
+    phone: '+51 965 320 418',
+    employeeCode: 'TAL-01',
+    role: 'taller',
+    active: true,
+    createdAt: daysAgoAt(80, 8, 0),
+  },
+  {
     id: 'usr-admin-2',
     fullName: 'Ing. Marcos Herrera Soto',
     email: 'mherrera@costatransport.pe',

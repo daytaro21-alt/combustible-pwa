@@ -47,7 +47,18 @@ services:
     depends_on:
       - api
     ports:
-      - "${APP_PORT:-80}:80"
+      - "${APP_PORT:-8080}:80"
+
+  # Túnel HTTPS seguro de Cloudflare (sin abrir puertos en el router/firewall de la empresa)
+  # Se activa automáticamente con: docker compose --profile tunnel up -d
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: costa_transport_tunnel
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    depends_on:
+      - web
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
 
 volumes:
   pgdata:

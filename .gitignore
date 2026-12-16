@@ -19,6 +19,7 @@ coverage
 .env.*
 !.env.example
 !.env.aws.example
+!.env.server.example
 *.local
 
 # Uploads locales del servidor EC2

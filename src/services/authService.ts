@@ -92,7 +92,7 @@ export const authService = {
   },
 
   getBackendLabel(): string {
-    if (isSelfHostedApiEnabled) return 'Servidor AWS';
+    if (isSelfHostedApiEnabled) return 'Servidor Corporativo';
     if (isSupabaseConfigured && supabaseClient !== null) return 'Supabase';
     return 'Demo Local';
   },

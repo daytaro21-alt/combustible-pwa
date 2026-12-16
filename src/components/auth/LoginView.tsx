@@ -235,10 +235,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ initialError, onAuthentica
             <ShieldCheck className="h-4 w-4 text-costa-teal" />
             <span>
               {authService.isSelfHostedMode()
-                ? 'Servidor propio AWS EC2 · Autenticación JWT y PostgreSQL'
+                ? 'Servidor Corporativo · Autenticación JWT y PostgreSQL On-Premise'
                 : isSupabaseMode
                   ? 'Autenticación protegida con Supabase Auth y control de roles RLS'
-                  : 'Entorno local sin conexión · Listo para conectar servidor AWS o Supabase'}
+                  : 'Entorno local sin conexión · Listo para conectar servidor corporativo'}
             </span>
           </div>
         </div>

@@ -467,7 +467,7 @@ export function App() {
               }`}
             >
               {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-              {authService.isSupabaseAuthEnabled() ? 'Supabase' : 'Demo Local'}
+              {authService.getBackendLabel()}
             </span>
 
             {/* Botón Cerrar sesión */}

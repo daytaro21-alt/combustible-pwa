@@ -15,6 +15,7 @@ import type {
   Vehicle,
 } from '../types/domain';
 import { toGallons, validateFuelLog } from '../utils/fuelRules';
+import { apiRequest, isSelfHostedApiEnabled } from './apiClient';
 import { STORAGE_BUCKET, supabaseClient } from './supabaseClient';
 
 const STORAGE_KEYS = {
@@ -31,11 +32,11 @@ export interface AppSnapshot {
   profiles: Profile[];
   fuelLogs: FuelLog[];
   pricing: FuelPricing;
-  backendMode: 'local' | 'supabase';
+  backendMode: 'local' | 'supabase' | 'api';
 }
 
 export interface FuelDataRepository {
-  readonly mode: 'local' | 'supabase';
+  readonly mode: 'local' | 'supabase' | 'api';
   loadSnapshot(): Promise<AppSnapshot>;
   createFuelLog(input: NewFuelLogInput): Promise<{ log: FuelLog; error?: string }>;
   saveVehicle(item: Omit<Vehicle, 'id' | 'createdAt'> & { id?: string }): Promise<Vehicle>;
@@ -592,7 +593,109 @@ class SupabaseRepository implements FuelDataRepository {
   }
 }
 
+/**
+ * Repositorio contra el Backend propio en AWS EC2 (Node.js + Express + PostgreSQL 16)
+ */
+class SelfHostedApiRepository implements FuelDataRepository {
+  readonly mode = 'api' as const;
+
+  async loadSnapshot(): Promise<AppSnapshot> {
+    return apiRequest<AppSnapshot>('/fuel/snapshot');
+  }
+
+  async createFuelLog(input: NewFuelLogInput): Promise<{ log: FuelLog; error?: string }> {
+    const quantityGal = toGallons(input.quantityEntered, input.unitEntered);
+    const res = await apiRequest<{ log: FuelLog }>('/fuel/logs', {
+      method: 'POST',
+      body: JSON.stringify({
+        vehicleId: input.vehicleId,
+        routeId: input.routeId,
+        driverName: input.driverName,
+        loadStatus: input.loadStatus,
+        odometerKm: Math.round(input.odometerKm),
+        quantityGal,
+        unitEntered: input.unitEntered,
+        fuelType: input.fuelType,
+        photoUrl: input.photoUrl,
+        observations: input.observations,
+      }),
+    });
+    return { log: res.log };
+  }
+
+  async saveVehicle(
+    item: Omit<Vehicle, 'id' | 'createdAt'> & { id?: string }
+  ): Promise<Vehicle> {
+    const res = item.id
+      ? await apiRequest<{ vehicle: Vehicle }>(`/fuel/vehicles/${item.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(item),
+        })
+      : await apiRequest<{ vehicle: Vehicle }>('/fuel/vehicles', {
+          method: 'POST',
+          body: JSON.stringify(item),
+        });
+    return res.vehicle;
+  }
+
+  async updateVehicleStatus(id: string, status: Vehicle['status']): Promise<void> {
+    await apiRequest(`/fuel/vehicles/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+  }
+
+  async saveRoute(item: Omit<Route, 'id' | 'createdAt'> & { id?: string }): Promise<Route> {
+    const res = item.id
+      ? await apiRequest<{ route: Route }>(`/fuel/routes/${item.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(item),
+        })
+      : await apiRequest<{ route: Route }>('/fuel/routes', {
+          method: 'POST',
+          body: JSON.stringify(item),
+        });
+    return res.route;
+  }
+
+  async toggleRouteStatus(id: string): Promise<void> {
+    await apiRequest(`/fuel/routes/${id}/toggle`, { method: 'PATCH' });
+  }
+
+  async saveProfile(
+    item: Omit<Profile, 'id' | 'createdAt'> & { id?: string }
+  ): Promise<Profile> {
+    if (!item.id) {
+      throw new Error('Use el formulario de Nuevo Usuario con contraseña inicial.');
+    }
+    const res = await apiRequest<{ profile: Profile }>(`/users/${item.id}`, {
+      method: 'PUT',
+      body: JSON.stringify(item),
+    });
+    return res.profile;
+  }
+
+  async toggleProfileActive(id: string): Promise<void> {
+    await apiRequest(`/users/${id}/toggle`, { method: 'PATCH' });
+  }
+
+  async savePricing(pricing: FuelPricing): Promise<FuelPricing> {
+    const res = await apiRequest<{ pricing: FuelPricing }>('/fuel/pricing', {
+      method: 'PUT',
+      body: JSON.stringify(pricing),
+    });
+    return res.pricing;
+  }
+
+  async resetDemoData(): Promise<AppSnapshot> {
+    return this.loadSnapshot();
+  }
+}
+
 export function createDataRepository(): FuelDataRepository {
+  if (isSelfHostedApiEnabled) {
+    return new SelfHostedApiRepository();
+  }
   if (supabaseClient) {
     return new SupabaseRepository(supabaseClient, STORAGE_BUCKET);
   }

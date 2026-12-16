@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: costa_transport_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: costa_transport
+      POSTGRES_USER: costa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CostaDb2026Secure!}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U costa -d costa_transport"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: costa_transport_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://costa:${POSTGRES_PASSWORD:-CostaDb2026Secure!}@db:5432/costa_transport
+      JWT_SECRET: ${JWT_SECRET:-cambia-esta-clave-jwt-secreta-muy-larga}
+      UPLOAD_DIR: /app/uploads
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-daytaro21@hotmail.com}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-CostaAdmin2026!}
+      FIELD_EMAIL: ${FIELD_EMAIL:-daytaro21@gmail.com}
+      FIELD_INITIAL_PASSWORD: ${FIELD_INITIAL_PASSWORD:-CostaCampo2026!}
+    volumes:
+      - uploads_data:/app/uploads
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+    container_name: costa_transport_web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${APP_PORT:-80}:80"
+
+volumes:
+  pgdata:
+  uploads_data:

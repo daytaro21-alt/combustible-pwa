@@ -21,7 +21,7 @@ interface AdminPanelProps {
   fuelLogs: FuelLog[];
   enrichedLogs: EnrichedFuelLog[];
   pricing: FuelPricing;
-  backendMode: 'local' | 'supabase';
+  backendMode: 'local' | 'supabase' | 'api';
   onInspectPhoto: (log: EnrichedFuelLog) => void;
   onSaveVehicle: (item: Omit<Vehicle, 'id' | 'createdAt'> & { id?: string }) => Promise<void>;
   onUpdateVehicleStatus: (id: string, status: VehicleStatus) => Promise<void>;

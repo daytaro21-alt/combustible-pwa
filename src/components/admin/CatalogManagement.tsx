@@ -44,7 +44,7 @@ interface CatalogManagementProps {
   profiles: Profile[];
   fuelLogs: FuelLog[];
   pricing: FuelPricing;
-  backendMode: 'local' | 'supabase';
+  backendMode: 'local' | 'supabase' | 'api';
   onSaveVehicle: (item: Omit<Vehicle, 'id' | 'createdAt'> & { id?: string }) => Promise<void>;
   onUpdateVehicleStatus: (id: string, status: VehicleStatus) => Promise<void>;
   onSaveRoute: (item: Omit<Route, 'id' | 'createdAt'> & { id?: string }) => Promise<void>;
@@ -1082,11 +1082,11 @@ export const CatalogManagement: React.FC<CatalogManagementProps> = ({
               {!userForm.id ? (
                 <div>
                   <label className="mb-1 block text-xs font-bold text-slate-700">
-                    Contraseña inicial {backendMode === 'supabase' ? '*' : '(demo)'}
+                    Contraseña inicial {backendMode !== 'local' ? '*' : '(demo)'}
                   </label>
                   <input
-                    required={backendMode === 'supabase'}
-                    minLength={backendMode === 'supabase' ? 6 : undefined}
+                    required={backendMode !== 'local'}
+                    minLength={backendMode !== 'local' ? 6 : undefined}
                     type="password"
                     value={userForm.password}
                     onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}

@@ -1,4 +1,10 @@
 import type { Profile, UserRole } from '../types/domain';
+import {
+  apiRequest,
+  getAuthToken,
+  isSelfHostedApiEnabled,
+  setAuthToken,
+} from './apiClient';
 import { dataRepository } from './dataService';
 import {
   createIsolatedAuthClient,
@@ -33,7 +39,7 @@ export function translateAuthError(rawMessage?: string): string {
   if (msg.includes('rate limit') || msg.includes('too many requests')) {
     return 'Demasiados intentos en poco tiempo. Espera unos segundos y vuelve a intentar.';
   }
-  if (msg.includes('failed to fetch') || msg.includes('network') || msg.includes('fetch')) {
+  if (msg.includes('failed to fetch') || msg.includes('networkerror')) {
     return 'Error de red al conectar con el servidor de autenticación. Verifica tu conexión a internet.';
   }
   return rawMessage || 'No se pudo iniciar sesión. Intenta nuevamente.';
@@ -54,7 +60,6 @@ async function fetchSupabaseProfile(userId: string): Promise<Profile | null> {
   }
   if (!data) return null;
 
-  // Compatibilidad con columna 'active' o 'is_active'
   const isActive =
     typeof data.is_active === 'boolean'
       ? data.is_active
@@ -78,14 +83,43 @@ async function fetchSupabaseProfile(userId: string): Promise<Profile | null> {
 }
 
 export const authService = {
-  isSupabaseAuthEnabled(): boolean {
-    return isSupabaseConfigured && supabaseClient !== null;
+  isSelfHostedMode(): boolean {
+    return isSelfHostedApiEnabled;
   },
 
-  /**
-   * Restaura la sesión actual (Supabase Auth o Demo Local) y valida estado activo en profiles.
-   */
+  isSupabaseAuthEnabled(): boolean {
+    return isSelfHostedApiEnabled || (isSupabaseConfigured && supabaseClient !== null);
+  },
+
+  getBackendLabel(): string {
+    if (isSelfHostedApiEnabled) return 'Servidor AWS';
+    if (isSupabaseConfigured && supabaseClient !== null) return 'Supabase';
+    return 'Demo Local';
+  },
+
   async getCurrentSessionProfile(): Promise<AuthSessionResult> {
+    // 1. Modo Servidor Propio (AWS EC2 + PostgreSQL + JWT)
+    if (isSelfHostedApiEnabled) {
+      const token = getAuthToken();
+      if (!token) return { profile: null };
+      try {
+        const data = await apiRequest<{ profile: Profile }>('/auth/me');
+        if (!data.profile.active) {
+          setAuthToken(null);
+          return { profile: null, error: ACCOUNT_DISABLED_ERROR };
+        }
+        return { profile: data.profile };
+      } catch (err) {
+        setAuthToken(null);
+        const msg = err instanceof Error ? err.message : undefined;
+        if (msg && msg.includes('desactivada')) {
+          return { profile: null, error: ACCOUNT_DISABLED_ERROR };
+        }
+        return { profile: null };
+      }
+    }
+
+    // 2. Modo Supabase Auth
     if (supabaseClient) {
       try {
         const { data, error } = await supabaseClient.auth.getSession();
@@ -114,7 +148,7 @@ export const authService = {
       }
     }
 
-    // Modo Demo Local (sin variables de Supabase)
+    // 3. Modo Demo Local
     const savedId = sessionStorage.getItem(LOCAL_SESSION_KEY);
     if (!savedId) return { profile: null };
     const snap = await dataRepository.loadSnapshot();
@@ -130,15 +164,30 @@ export const authService = {
     return { profile };
   },
 
-  /**
-   * Inicio de sesión con correo y contraseña.
-   */
   async signInWithPassword(email: string, password: string): Promise<AuthSessionResult> {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !password) {
       return { profile: null, error: 'Ingresa tu correo electrónico y contraseña.' };
     }
 
+    // 1. Modo Servidor Propio (AWS EC2)
+    if (isSelfHostedApiEnabled) {
+      try {
+        const res = await apiRequest<{ token: string; profile: Profile }>('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email: cleanEmail, password }),
+        });
+        setAuthToken(res.token);
+        return { profile: res.profile };
+      } catch (err) {
+        return {
+          profile: null,
+          error: translateAuthError(err instanceof Error ? err.message : undefined),
+        };
+      }
+    }
+
+    // 2. Modo Supabase Auth
     if (supabaseClient) {
       try {
         const { data, error } = await supabaseClient.auth.signInWithPassword({
@@ -173,7 +222,7 @@ export const authService = {
       }
     }
 
-    // Respaldo Demo Local: valida contra profiles locales (cualquier contraseña >= 4 chars)
+    // 3. Modo Demo Local
     const snap = await dataRepository.loadSnapshot();
     const matched = snap.profiles.find((p) => p.email.toLowerCase() === cleanEmail);
     if (!matched || password.length < 4) {
@@ -191,12 +240,9 @@ export const authService = {
     return { profile: matched };
   },
 
-  /**
-   * Acceso rápido solo disponible cuando NO hay Supabase configurado (Modo Demo Local).
-   */
   async signInDemoByRole(role: UserRole): Promise<AuthSessionResult> {
-    if (supabaseClient) {
-      return { profile: null, error: 'El modo demo no está habilitado con Supabase activo.' };
+    if (isSelfHostedApiEnabled || supabaseClient) {
+      return { profile: null, error: 'El modo demo no está habilitado en producción.' };
     }
     const snap = await dataRepository.loadSnapshot();
     const candidates = snap.profiles.filter((p) => p.role === role);
@@ -211,10 +257,6 @@ export const authService = {
     return { profile: activeMatch };
   },
 
-  /**
-   * Crea un nuevo usuario en Supabase Auth (sin cerrar la sesión del admin)
-   * para que el trigger on_auth_user_created cree la fila en public.profiles.
-   */
   async createUserWithAuth(params: {
     fullName: string;
     email: string;
@@ -225,12 +267,28 @@ export const authService = {
   }): Promise<{ profile: Profile; requiresEmailConfirm?: boolean }> {
     const cleanEmail = params.email.trim().toLowerCase();
 
+    // 1. Modo Servidor Propio (AWS EC2)
+    if (isSelfHostedApiEnabled) {
+      const res = await apiRequest<{ profile: Profile }>('/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName: params.fullName.trim(),
+          email: cleanEmail,
+          password: params.password,
+          phone: params.phone.trim(),
+          employeeCode: params.employeeCode.trim().toUpperCase(),
+          role: params.role,
+        }),
+      });
+      return { profile: res.profile, requiresEmailConfirm: false };
+    }
+
+    // 2. Modo Supabase Auth
     if (supabaseClient) {
       const signupClient = createIsolatedAuthClient();
       if (!signupClient) {
         throw new Error('Cliente de registro de Supabase no disponible.');
       }
-
       if (!params.password || params.password.length < 6) {
         throw new Error('La contraseña inicial debe tener al menos 6 caracteres.');
       }
@@ -248,15 +306,9 @@ export const authService = {
         },
       });
 
-      if (error) {
-        throw new Error(translateAuthError(error.message));
-      }
+      if (error) throw new Error(translateAuthError(error.message));
+      if (!data.user) throw new Error('Supabase Auth no devolvió el usuario creado.');
 
-      if (!data.user) {
-        throw new Error('Supabase Auth no devolvió el usuario creado.');
-      }
-
-      // Asegurar que la fila en public.profiles exista con todos los campos (complementa el trigger SQL)
       const { data: upserted, error: upsertErr } = await supabaseClient
         .from('profiles')
         .upsert(
@@ -275,14 +327,8 @@ export const authService = {
         .single();
 
       if (upsertErr) {
-        // Si el trigger ya insertó y solo hubo restricción menor, leer el perfil
         const existing = await fetchSupabaseProfile(data.user.id);
-        if (existing) {
-          return {
-            profile: existing,
-            requiresEmailConfirm: !data.session,
-          };
-        }
+        if (existing) return { profile: existing, requiresEmailConfirm: !data.session };
         throw new Error(`Usuario creado en Auth pero falló perfil: ${upsertErr.message}`);
       }
 
@@ -301,7 +347,7 @@ export const authService = {
       };
     }
 
-    // Modo Demo Local
+    // 3. Modo Demo Local
     const created = await dataRepository.saveProfile({
       fullName: params.fullName.trim(),
       email: cleanEmail,
@@ -315,16 +361,14 @@ export const authService = {
 
   async signOut(): Promise<void> {
     sessionStorage.removeItem(LOCAL_SESSION_KEY);
+    setAuthToken(null);
     if (supabaseClient) {
       await supabaseClient.auth.signOut();
     }
   },
 
-  /**
-   * Suscripción en tiempo real a cambios de sesión en Supabase Auth.
-   */
   onAuthStateChange(callback: (event: string, hasSession: boolean) => void): () => void {
-    if (!supabaseClient) return () => {};
+    if (isSelfHostedApiEnabled || !supabaseClient) return () => {};
     const { data } = supabaseClient.auth.onAuthStateChange((event, session) => {
       callback(event, Boolean(session?.user));
     });

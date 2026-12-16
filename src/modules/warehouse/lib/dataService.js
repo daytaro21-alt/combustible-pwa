@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import { buildSeedData } from '../data/seedData';
+import { apiRequest, isSelfHostedApiEnabled } from '../../../services/apiClient';
 
 const STORAGE_KEYS = {
   TRAILERS: 'costatransport_trailers_v1',
@@ -69,7 +70,93 @@ export function compressImageFile(file, maxDimension = 1024, quality = 0.72) {
   });
 }
 
-export const dataService = {
+const selfHostedWarehouseService = {
+  isCloud: true,
+
+  async getSessionUser() {
+    return null;
+  },
+  async signIn() {
+    return null;
+  },
+  async signOut() {},
+
+  async fetchAll() {
+    return apiRequest('/warehouse/all');
+  },
+
+  async loadSeedData() {
+    const seed = buildSeedData();
+    await apiRequest('/warehouse/seed', {
+      method: 'POST',
+      body: JSON.stringify({ trailers: seed.trailers, parts: seed.parts }),
+    });
+    return apiRequest('/warehouse/all');
+  },
+
+  async uploadPhoto(file) {
+    const { blob } = await compressImageFile(file);
+    const form = new FormData();
+    form.append('file', blob, `taller-${Date.now()}.jpg`);
+    const res = await apiRequest('/uploads', {
+      method: 'POST',
+      body: form,
+    });
+    return res.url;
+  },
+
+  async createTrailer(payload) {
+    return apiRequest('/warehouse/trailers', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateTrailer(id, payload) {
+    return apiRequest(`/warehouse/trailers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async deleteTrailer(id) {
+    return apiRequest(`/warehouse/trailers/${id}`, { method: 'DELETE' });
+  },
+
+  async createPart(payload) {
+    return apiRequest('/warehouse/parts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updatePart(id, payload) {
+    return apiRequest(`/warehouse/parts/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async deletePart(id) {
+    return apiRequest(`/warehouse/parts/${id}`, { method: 'DELETE' });
+  },
+
+  async registerReplacement(payload) {
+    return apiRequest('/warehouse/replacements', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async registerPurchase(payload) {
+    return apiRequest('/warehouse/purchases', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+};
+
+const baseDataService = {
   isCloud: isSupabaseConfigured,
 
   // --------------------------------------------------------------------------
@@ -619,3 +706,7 @@ export const dataService = {
     return newPurchase;
   },
 };
+
+export const dataService = isSelfHostedApiEnabled
+  ? selfHostedWarehouseService
+  : baseDataService;

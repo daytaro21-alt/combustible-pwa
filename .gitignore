@@ -14,11 +14,15 @@ dist-ssr
 coverage
 .cache
 
-# Variables de entorno (mantener solo .env.example)
+# Variables de entorno (mantener solo plantillas .example)
 .env
 .env.*
 !.env.example
+!.env.aws.example
 *.local
+
+# Uploads locales del servidor EC2
+server/uploads/
 
 # Archivos temporales y sistema operativo
 *.tmp

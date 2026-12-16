@@ -33,10 +33,10 @@ export const DRIVER_DIRECTORY: string[] = [
 export const SEED_PROFILES: Profile[] = [
   {
     id: 'usr-op-1',
-    fullName: 'Carlos Mendoza Quispe',
-    email: 'cmendoza@costatransport.pe',
+    fullName: 'Campo',
+    email: 'daytaro21@gmail.com',
     phone: '+51 984 512 309',
-    employeeCode: 'DESP-01',
+    employeeCode: 'CAMPO-01',
     role: 'operator',
     active: true,
     createdAt: daysAgoAt(90, 8, 0),
@@ -53,9 +53,9 @@ export const SEED_PROFILES: Profile[] = [
   },
   {
     id: 'usr-admin-1',
-    fullName: 'Ing. Valeria Rojas Salazar',
-    email: 'vrojas@costatransport.pe',
-    phone: '+51 991 302 114',
+    fullName: 'Dayron Ivan Talledo Rojas',
+    email: 'daytaro21@hotmail.com',
+    phone: 'Analista de Seguridad de Información y de Sistemas',
     employeeCode: 'ADM-01',
     role: 'admin',
     active: true,
@@ -70,16 +70,6 @@ export const SEED_PROFILES: Profile[] = [
     role: 'taller',
     active: true,
     createdAt: daysAgoAt(80, 8, 0),
-  },
-  {
-    id: 'usr-admin-2',
-    fullName: 'Ing. Marcos Herrera Soto',
-    email: 'mherrera@costatransport.pe',
-    phone: '+51 998 764 210',
-    employeeCode: 'ADM-02',
-    role: 'admin',
-    active: true,
-    createdAt: daysAgoAt(120, 8, 0),
   },
 ];
 

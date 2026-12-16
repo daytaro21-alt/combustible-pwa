@@ -3,10 +3,11 @@
 -- Ejecutar DESPUÉS de supabase/schema.sql en el SQL Editor de Supabase
 -- ============================================================================
 
+-- Perfiles de referencia histórica (los usuarios reales de acceso se vinculan con supabase/setup_users_aws.sql)
 INSERT INTO public.profiles (id, full_name, email, phone, employee_code, role, active) VALUES
-  ('11111111-1111-1111-1111-111111111101', 'Carlos Mendoza Quispe', 'cmendoza@costatransport.pe', '+51 984 512 309', 'DESP-01', 'operator', true),
-  ('11111111-1111-1111-1111-111111111102', 'Jorge Luis Paredes', 'jparedes@costatransport.pe', '+51 972 440 811', 'DESP-02', 'operator', true),
-  ('11111111-1111-1111-1111-111111111103', 'Ing. Valeria Rojas Salazar', 'vrojas@costatransport.pe', '+51 991 302 114', 'ADM-01', 'admin', true)
+  ('11111111-1111-1111-1111-111111111101', 'Campo (Histórico)', 'campo-demo@costatransport.pe', '+51 984 512 309', 'DEMO-OP-01', 'operator', true),
+  ('11111111-1111-1111-1111-111111111102', 'Jorge Luis Paredes', 'jparedes@costatransport.pe', '+51 972 440 811', 'DEMO-OP-02', 'operator', true),
+  ('11111111-1111-1111-1111-111111111103', 'Administrador Demo', 'admin-demo@costatransport.pe', '+51 991 302 114', 'DEMO-ADM-01', 'admin', true)
 ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO public.routes (id, code, name, origin, destination, cost_center, supervisor, status) VALUES
